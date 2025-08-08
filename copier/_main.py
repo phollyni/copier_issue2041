@@ -240,6 +240,7 @@ class Worker:
     unsafe: bool = False
     skip_answered: bool = False
     skip_tasks: bool = False
+    use_os_linesep: bool = False
 
     answers: AnswersMap = field(default_factory=AnswersMap, init=False)
     _cleanup_hooks: list[Callable[[], None]] = field(default_factory=list, init=False)
@@ -650,8 +651,11 @@ class Worker:
         ]
         extensions = default_extensions + list(self.template.jinja_extensions)
         try:
+            linesep: str = "\n"
+            if self.use_os_linesep and OS == "windows":
+                linesep = os.linesep
             env = YieldEnvironment(
-                loader=loader, extensions=extensions, **self.template.envops
+                loader=loader, extensions=extensions, newline_sequence=linesep, **self.template.envops
             )
         except ModuleNotFoundError as error:
             raise ExtensionNotFoundError(
